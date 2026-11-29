@@ -149,6 +149,11 @@
       scheduleBasis: "包车建议时段，按订单和路况",
       transportPlan: []
     });
+    const tbilisiPost = D.places["rev58-d17-4"];
+    tbilisiPost.name = "Georgian Post 0114 邮局";
+    tbilisiPost.query = "Georgian Post 0114 Vakhtang Gorgasali 4 Tbilisi";
+    tbilisiPost.address = "Vakhtang Gorgasali Street 4, Tbilisi 0114";
+    tbilisiPost.keywords = [tbilisiPost.name, tbilisiPost.query];
     setDayRows(17, [
       ["d17r58-01", { time: "07:30–08:00", title: "早餐与 GoTrip 司机会合", detail: "确认车辆、停靠点和返城时间；有同伴再按人数分车费。", place: "stay-tbilisi", links: [link("GoTrip 预约", gotrip)] }],
       ["d17r58-02", { time: "08:00–10:30", title: "迪德戈里圣剑山与战役纪念碑", detail: "山顶留约 40 分钟。雨雾或接驳道路临时封闭时，调整参观顺序或由司机绕行。", place: didgori, links: [link("格鲁吉亚旅游局 · 迪德戈里", "https://georgia.travel/didgori-bike-tour")] }],
@@ -157,7 +162,7 @@
       ["v26-d17-jvari", { time: "13:35–14:15", title: "季瓦里修道院 Jvari", detail: "车辆送到山上，步行看两河交汇。", place: jvari, links: [link("格鲁吉亚旅游局 · Jvari", "https://georgia.travel/jvari-monastery")] }],
       ["v26-d17-chronicle", { time: "14:50–15:45", title: "格鲁吉亚编年史纪念碑", detail: "由纪念碑前台阶上行，再搭原车回市中心。", place: chronicle }],
       ["d17r58-05", { time: "16:30–18:00 · 能按时入馆再去", title: "格鲁吉亚国家博物馆 · Janashia 馆", detail: "按现行公告 17:30 停止入场，外国成人票 40 GEL。接近闭馆时优先晚餐。", place: "rev58-d17-5", links: [link("博物馆营业时间", geoMuseum), link("博物馆票价", geoMuseumTickets)] }],
-      ["d17r58-04", { time: "返城后 · 按邮局营业", title: "罗斯塔韦利邮局寄明信片（可选）", detail: "若早回且邮局尚营业再寄；有冲突可选 D16 经过市区时办理。", place: "rev58-d17-4", links: [] }],
+      ["d17r58-04", { time: "返城后 · 按邮局营业", title: "Georgian Post 0114 明信片（可选）", detail: "D16 顺路优先办理。D17 若早回且柜台尚营业，可到 Gorgasali 街 4 号询问。", place: "rev58-d17-4", links: [link("Georgian Post 网点", "https://www.gpost.ge/help/offices")] }],
       ["d17r58-09", { time: "18:30–19:30 · 按返城调整", title: "晚餐 · 第比利斯老城", detail: "可就近选餐，结束后核明日拼团集合点。", place: "tbilisi-oldtown", links: [] }]
     ]);
     meal(17, "晚餐", { rowId: "d17r58-09", shop: "maspindzelo-oldtown", backup: null, note: "按实际返城和国家博物馆时间顺延，也可在市中心下车处就近吃。" });

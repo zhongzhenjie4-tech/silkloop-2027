@@ -32,7 +32,7 @@ OSM具名地点、建筑或景区几何中心不等于入口。保留的旧地�
 | Afsona Bukhara（Murod Avliyo 4分店） | [搜索具体地点](https://www.google.com/maps/search/?api=1&query=Afsona%20Bukhara%20Murod%20Avliyo%204) |
 | Emirhan Restaurant（Mahmudjanov 1/18店） | [搜索具体地点](https://www.google.com/maps/search/?api=1&query=Emirhan%20Restaurant%20Ahrorqul%20Mahmudjonov%201%2F18%20Samarkand) |
 | 戈布斯坦泥火山 | [搜索具体地点](https://www.google.com/maps/search/?api=1&query=Gobustan%20Mud%20Volcanoes%20Tourism%20Complex%20Azerbaijan) |
-| 罗斯塔韦利邮局寄明信片 | [搜索具体地点](https://www.google.com/maps/search/?api=1&query=Georgian%20Post%20Rustaveli%20Avenue%20Tbilisi) |
+| Georgian Post 0114 邮局 | [搜索具体地点](https://www.google.com/maps/search/?api=1&query=Georgian%20Post%200114%20Vakhtang%20Gorgasali%204%20Tbilisi) |
 | 军工大道·Jinvali水库 | [搜索具体地点](https://www.google.com/maps/search/?api=1&query=Jinvali%20Water%20Reservoir%20Viewpoint%20Georgia) |
 | 泽蒙老城 | [搜索具体地点](https://www.google.com/maps/search/?api=1&query=Zemun%20Old%20Town%20Belgrade%20Serbia) |
 | Tima–Irma · 老桥西岸店 | [搜索具体地点](https://www.google.com/maps/search/?api=1&query=National%20restaurant%20Tima%20Irma%20Onescukova%20Mostar) |

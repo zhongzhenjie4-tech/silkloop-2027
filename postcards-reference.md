@@ -224,14 +224,16 @@ JU851、PC292、PC2733＋PC620、EK928及EK310均按本人已购截图与时刻�
 }
 ```
 
-## D16 · 2027-07-26 · 巴库
+## D14 · 2027-07-24 · 巴库
 ```json
 {
   "id": "baku",
   "country": "阿塞拜疆",
   "city": "巴库",
-  "day": 16,
-  "alternateDay": [],
+  "day": 14,
+  "alternateDay": [
+    15
+  ],
   "name": "Azərpoçt AZ1000，1号分局中央邮局（具名收寄网点候选）",
   "address": "Üzeyir Hacıbəyli küçəsi 72, Bakı, AZ1000（旧一手资料写36号；用AZ1000与坐标共同核对）",
   "query": "1 nömrəli poçt şöbəsi Üzeyir Hacıbəyli 72 Baku",
@@ -288,9 +290,9 @@ JU851、PC292、PC2733＋PC620、EK928及EK310均按本人已购截图与时刻�
       "checked": "2026-11-05"
     }
   ],
-  "routeAdvice": "不要写‘老城到海滨途中零绕路’。D16白天另留去72号的交通；23:10夜车前不把寄卡拖到晚上。",
+  "routeAdvice": "D14 落地后若经过 AZ1000 且柜台营业，可留15–30分钟寄卡。D15 戈布斯坦结束后若有空档再补，优先留足赴第比利斯的转场时间。",
   "decision": "保留AZ1000中央邮局为条件候选；当前官方地图有邮政网点坐标，已超出只有邮票店的证据；寄中国大陆航空与当天开放仍向169或柜台确认。",
-  "visitWindow": "D16午后计划14:00–14:30；不是已核营业时段，排队或绕行代价过大即跳过。",
+  "visitWindow": "D14 或 D15 白天，先确认周末国际收寄柜台是否营业。",
   "backup": null,
   "limitations": [
     "当前官方定位器AZ1000有坐标，街道门牌需将现行72号与历史36号一同核对；不用Baku Book Center邮品销售点替代。",
@@ -298,18 +300,20 @@ JU851、PC292、PC2733＋PC620、EK928及EK310均按本人已购截图与时刻�
     "官方表2024-01-12批准，精确生效日未证；航空计价与2027中国收寄状态待核。"
   ],
   "number": 3,
-  "alternateDayAdvice": ""
+  "alternateDayAdvice": "D15 · 2027-07-25 周日，先核周末收寄和实际转场时间。"
 }
 ```
 
-## D17 · 2027-07-27 · 第比利斯
+## D16 · 2027-07-26 · 第比利斯
 ```json
 {
   "id": "tbilisi",
   "country": "格鲁吉亚",
   "city": "第比利斯",
-  "day": 17,
-  "alternateDay": [],
+  "day": 16,
+  "alternateDay": [
+    17
+  ],
   "name": "Georgian Post 0114 Tbilisi Service Centre",
   "address": "Vakhtang Gorgasali Street 4, Tbilisi 0114, Georgia",
   "query": "Georgian Post 0114 Vakhtang Gorgasali 4 Tbilisi",
@@ -362,9 +366,9 @@ JU851、PC292、PC2733＋PC620、EK928及EK310均按本人已购截图与时刻�
       "checked": "2026-11-05"
     }
   ],
-  "routeAdvice": "D17夜车到达后先入住、洗衣和补觉。下午老城步行若接近Gorgasali 4，择15–30分钟寄卡；取消部分可选登高也不挤占恢复时间。08:41只是旧到站参考，以实际到达为准。",
+  "routeAdvice": "D16 抵达后优先市区行程，老城步行若接近 Gorgasali 4 且有余量，可留15–30分钟寄卡。D17 郊外行程返城后仍有空档且柜台营业再补。",
   "decision": "可选加停；用具名0114替换不稳定的Rustaveli 0108。若柜台、绕行或排队不合即跳过。",
-  "visitWindow": "D17老城段约16:30–17:00择15–30分钟；计划时间，不是2027营业承诺。",
+  "visitWindow": "D16 市区时段择15–30分钟；D17 视返城时间，先确认国际收寄柜台。",
   "backup": {
     "name": "Georgian Post 0102 Tbilisi Service Centre",
     "address": "Station Square 2, Tbilisi 0102, Georgia",
@@ -379,7 +383,7 @@ JU851、PC292、PC2733＋PC620、EK928及EK310均按本人已购截图与时刻�
     "未实测导航绕行或柜台收寄。"
   ],
   "number": 4,
-  "alternateDayAdvice": ""
+  "alternateDayAdvice": "D17 · 2027-07-27 周二，郊外返城后有余量且柜台营业时再去。"
 }
 ```
 

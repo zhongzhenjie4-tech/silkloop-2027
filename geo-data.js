@@ -2542,7 +2542,7 @@ window.TRIP_GEO_DATA={
       "lng": null,
       "coordinateAccuracy": "unresolved",
       "mapHidden": true,
-      "geoQuery": "Georgian Post Rustaveli Avenue Tbilisi",
+      "geoQuery": "Georgian Post 0114 Vakhtang Gorgasali 4 Tbilisi",
       "coordinateNote": "尚无可确认的独立坐标；不使用城市中心代替。"
     },
     "rev58-d17-5": {
