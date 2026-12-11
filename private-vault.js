@@ -66,7 +66,7 @@
     localStorage.setItem(STORAGE_KEY,JSON.stringify(e));key=k;data=value;envelope=e;epoch++;notify('import');return true;
   }
   function reset(confirmation){if(confirmation!=='DELETE PRIVATE VAULT')throw Error('重置需要明确确认。');localStorage.removeItem(STORAGE_KEY);lock();}
-  function saveDownload(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+  function saveDownload(blob,name){if(window.TripAndroid?.downloadBlob(blob,name))return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
   const bound=new WeakSet();
   function hosts(scope){return [...(scope.matches?.('[data-private-vault]')?[scope]:[]),...scope.querySelectorAll('[data-private-vault]')];}
   function mountAll(scope=document){for(const host of hosts(scope)){

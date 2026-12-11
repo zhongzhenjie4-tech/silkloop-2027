@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'">
+  <title>丝路随行 · A6 手账卡</title>
+  <script defer src="./journal-copy.js?v=29"></script>
+  <script defer src="./journal-print.js?v=29"></script>
+  <style>
+    @page { size: 105mm 148mm; margin: 0 }
+    * { box-sizing: border-box }
+    body { margin: 0; color: #000; background: #fff; font-family: system-ui, "Noto Sans", sans-serif }
+    main { max-width: 105mm; margin-inline: auto; padding: 8mm; font-size: 10pt; line-height: 1.4; overflow-wrap: anywhere }
+    h1, h2, p { margin: 0 }
+    h1 { font-size: 15pt; margin-bottom: 3mm }
+    h2 { font-size: 9pt; margin-bottom: 1mm }
+    section { border-top: .2mm solid; padding: 2.5mm 0; break-inside: avoid }
+    [lang="ar"] { font-family: "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif }
+    [dir="rtl"] { text-align: start }
+  </style>
+</head>
+<body>
+  <main data-journal-print-root></main>
+</body>
+</html>

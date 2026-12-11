@@ -19,7 +19,7 @@
   function resolveDay(value){if(value&&typeof value==='object')return value;if(value!=null)return days().find(d=>d.id===value)||days()[Number(value)-1]||null;return days()[window.TripPocket?.getState?.().day||0]||days()[0]||null;}
   function dayNumber(day){return day?days().findIndex(d=>d.id===day.id||d.date===day.date)+1:0;}
   const opt=(value,label,selected)=>'<option value="'+E(value)+'"'+(String(value)===String(selected)?' selected':'')+'>'+E(label)+'</option>';
-  function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+  function download(blob,name){if(window.TripAndroid?.downloadBlob(blob,name))return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
   function accounts(state){return state.ledger?.accounts||core().defaults().accounts;}
   function accountLabel(state,id){return accounts(state).find(a=>a.id===id)?.label||id||'未指定账户';}
   function categoryLabel(state,id){return state.budget.find(c=>c.id===id)?.label||core().categories.find(c=>c.id===id)?.label||id;}

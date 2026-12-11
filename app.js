@@ -1,6 +1,7 @@
 (()=>{
   'use strict';
   const D=window.TRIP_DATA, KEY='silkloop-2027-pocket-v1';
+  const android=window.TripAndroid;
   const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
   const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   for(const g of D.extraGuides||[])if(!D.guides.some(x=>x.id===g.id))D.guides.push(g);
@@ -44,6 +45,8 @@
   let city=D.days[state.day].defaultCity, selectedPlace='', guide='', expanded=new Set(), leafletMap, tileLayer, markerLayer, markers={}, deferredInstall;
   let extras=null;
   let sketchMode=false, tileFailures=0, userMarker, offlineReady=false, pendingPlace='', toastTimer;
+  let displayedView, returning=false;
+  const appBackstack=[];
   const day=()=>D.days[state.day];
   const dayPlaces=()=>window.TripGeo?.pointsForDay(day())||day().places.map(id=>D.places[id]).filter(p=>p&&!p.mapHidden&&p.coordinateAccuracy!=='city-reference'&&Number.isFinite(p.lat)&&Number.isFinite(p.lng));
   const currentPlaces=()=>dayPlaces().filter(p=>p.city===city);
@@ -204,10 +207,15 @@
   }
   function todoHTML(){return `<div class="todo-panel"><h3>出发清单</h3><p class="minor">勾选只更新你的清单，不会替你购票或提交资料。</p>${D.bookings.map(b=>{const done=bookingDone(b);return `<div class="todo-row ${done?'done':''}"><label><input type="checkbox" data-booking="${b.id}" ${done?'checked':''} ${b.status==='ticketed'?'disabled':''}><span>${E(done?b.label.replace('待购','已购（自行确认）'):b.label)}</span></label></div>`;}).join('')}${(privateReady()?state.todos:[]).map(t=>`<div class="todo-row ${t.done?'done':''}"><label><input type="checkbox" data-todo="${E(t.id)}" ${t.done?'checked':''}><span>${E(t.text)}</span></label><button class="danger-quiet" data-delete-todo="${E(t.id)}" aria-label="删除待办">移除</button></div>`).join('')}${privateReady()?'<form class="todo-add todo-form"><input type="text" name="todo" maxlength="300" placeholder="再加一件要记得的事" aria-label="新待办"><button class="soft-button" type="submit">添加</button></form>':'<p class="minor">解锁后可添加自己的私密待办。</p>'}</div>`;}
   function renderNotes(){
-    const journalEntry=TripJournal.notesHTML();
-    if(!privateReady()){$('#notes-view').innerHTML=journalEntry+'<div class="view-title"><h2>本机加密备忘</h2></div><p>解锁后再查看或添加真实酒店、航班与私人备忘。公开行程无需解锁。</p>'+(legacySensitivePending?'<p class="minor">检测到旧版本机备忘，解锁后会加密迁移；迁移前旧副本仍保留。</p>':'')+'<button class="primary-button" data-guide="private">解锁私密资料</button>'+todoHTML();return;}
+    const journalEntry=(android?.mobileEntry()||'')+TripJournal.notesHTML();
+    if(!privateReady()){$('#notes-view').innerHTML=journalEntry+'<div class="view-title"><h2>本机加密备忘</h2></div><p>解锁后再查看或添加真实酒店、航班与私人备忘。公开行程无需解锁。</p>'+(legacySensitivePending?'<p class="minor">检测到旧版本机备忘，解锁后会加密迁移；迁移前旧副本仍保留。</p>':'')+'<button class="primary-button" data-guide="private">解锁私密资料</button>'+todoHTML();updateAndroidVersion();return;}
     const d=day(),notes=state.notes.filter(n=>n.day===d.id),selected=pendingPlace;
     $('#notes-view').innerHTML=`${journalEntry}<div class="view-title"><div><h2>留点备忘</h2><p>${dateText(d.date)} · ${E(d.label)} · 只保存在当前设备</p></div><button class="soft-button" data-export>导出</button></div><div class="note-compose"><h3>当天随手记</h3><label class="field-label" for="day-note">自动保存，可以记车次、座号或想吃的店</label><textarea id="day-note" data-day-note="${d.id}" placeholder="今天要记住什么…">${E(state.dayNotes[d.id]||'')}</textarea><p class="saved-state" id="day-note-state">${storeOK?'写下后加密保存到当前浏览器':'本地保存不可用，请导出加密备份'}</p></div><form class="note-compose" id="memo-form"><h3>为一个地点留张便签</h3><label class="field-label" for="memo-place">关联地点</label><select id="memo-place" name="place"><option value="">当天通用</option>${d.places.map(id=>`<option value="${id}" ${id===selected?'selected':''}>${E(D.places[id].name)}</option>`).join('')}</select><label class="field-label" for="memo-text">备忘内容</label><textarea id="memo-text" name="text" maxlength="10000" placeholder="比如：先到码头问普通往返票，不急着买套餐。" required></textarea><div class="compose-foot"><small>备注随身带，别忘了导出备份</small><button class="primary-button" type="submit">存一张便签</button></div></form><h3 style="margin-bottom:14px">当天的便签 <small>${notes.length}</small></h3>${notes.length?notes.slice().reverse().map(n=>`<article class="note-card"><div class="note-meta"><span>${E(D.places[n.place]?.name||'当天通用')}</span><button class="danger-quiet" data-delete-note="${E(n.id)}" aria-label="删除便签">删除</button></div><textarea data-memo="${E(n.id)}" aria-label="编辑便签">${E(n.text)}</textarea><p class="saved-state">可直接编辑，自动保存</p></article>`).join(''):`<div class="empty-state">${icon('note')}还没有便签。把想记住的事写在上面。</div>`}${todoHTML()}`;
+    updateAndroidVersion();
+  }
+  function updateAndroidVersion(){
+    const label=$('[data-android-version]');
+    if(label)label.textContent=window.SilkloopNative.getAppVersion();
   }
   const guideMeta={preparation:['bag','分阶段准备与每天出门复点'],private:['ticket','本机口令加密的真实资料'],connection:['cloud','国外流量与独立入口'],budget:['food','规划与实付分开记录'],tickets:['ticket','实体学生证与票据'],entry:['bag','十国入境与全程保险'],luggage:['bag','轻装与航空额度'],laundry:['bag','换洗与洗烘'],transit:['route','跨境与夜车衔接'],'uae-return':['route','阿联酋返杭与机场选择'],'flight-watch':['ticket','你观察的航班与含行李价'],food:['food','顺路三餐与备选'],fruit:['food','水果和饮水补给'],toilets:['pin','顺路厕所与现场确认'],sources:['search','当前依据与核验边界']};
   function renderGuide(){
@@ -217,6 +225,16 @@
   }
   function setView(view,scroll=true){
     if(!['journey','map','vault','notes','guide','ledger','journal'].includes(view))return;
+    if(android?.isNative){
+      const detail=view==='guide'?guide:'';
+      if(view==='journey')appBackstack.length=0;
+      else if(!returning&&displayedView&&
+          (displayedView.view!==view||displayedView.guide!==detail)){
+        appBackstack.push(displayedView);
+        if(appBackstack.length>24)appBackstack.shift();
+      }
+      displayedView={view,day:state.day,guide:detail};
+    }
     state.view=view;document.body.dataset.view=view;
     $$('.bottom-nav button').forEach(b=>{if(b.dataset.view===(view==='journal'?'notes':view))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
     if(view==='notes')renderNotes();if(view==='guide')renderGuide();if(view==='vault')extras?.renderVault();if(view==='ledger')window.TripLedger?.mount($('#ledger-view'),{day:day()});
@@ -226,15 +244,77 @@
     requestAnimationFrame(()=>updateMap(view==='map'));
   }
   function setDay(i){if(!Number.isInteger(i)||!D.days[i])return;state.day=i;city=day().defaultCity;selectedPlace='';pendingPlace='';expanded=new Set();renderTabs();renderJourney();setView(state.view,false);updateMap(true);save();}
+  function handleAppBack(){
+    const dialog=document.activeElement?.closest('dialog[open]')||$$('dialog[open]').at(-1);
+    if(dialog){
+      const close=$('[data-journal-close],[data-ledger-close]',dialog);
+      if(close)close.click();
+      else dialog.close();
+      return true;
+    }
+    if(state.view==='journey')return false;
+    const previous=appBackstack.pop()||{view:'journey',day:state.day,guide:''};
+    returning=true;
+    try{
+      guide=previous.guide;
+      if(previous.day!==state.day)setDay(previous.day);
+      setView(previous.view);
+    }finally{returning=false;}
+    return true;
+  }
   function noteAt(place){pendingPlace=place||'';setView('notes');requestAnimationFrame(()=>$('#memo-text')?.focus({preventScroll:false}));}
   function showStep(place){
     const p=D.places[place],members=window.TripGeo?.find(day(),place)?.members||[place];let r=day().rows.find(r=>members.includes(r.place))||day().rows.find(r=>p?.keywords?.some(k=>r.title.includes(k)));
     setView('journey');if(r){expanded.add(r.id);renderJourney();requestAnimationFrame(()=>$('#step-'+r.id)?.scrollIntoView({block:'center',behavior:'instant'}));}else toast('该地点的具体动线见当天行程。');
   }
+  function getPublicBackup(){
+    const {day,view,done,bookings,focus}=state;
+    return {format:'silkloop-2027-trip/v1',privacy:'public-progress-only',exportedAt:new Date().toISOString(),state:{day,view,done,bookings,focus,notes:[],dayNotes:{},todos:[],reminders:{}}};
+  }
+  function preparePublicBackup(data){
+    const s=data?.state;
+    if(data?.format!=='silkloop-2027-trip/v1'||!s||typeof s!=='object'||Array.isArray(s))throw Error('公开清单备份格式无效。');
+    if(s.notes?.length||Object.keys(s.dayNotes||{}).length||s.todos?.length||Object.keys(s.reminders||{}).length){
+      throw Error('此旧备份含私人备忘。请在原入口恢复后，导出分开的迁移备份及加密备份。');
+    }
+    const knownRows=new Set(D.days.flatMap(d=>d.rows.map(r=>r.id)));
+    const knownBookings=new Set(D.bookings.filter(b=>b.status!=='ticketed').map(b=>b.id));
+    const prepared={done:{},bookings:{},focus:{}};
+    for(const [section,known] of [['done',knownRows],['bookings',knownBookings]]){
+      for(const [id,value] of Object.entries(s[section]||{}))if(known.has(id)&&typeof value==='boolean')prepared[section][id]=value;
+    }
+    TripTools.cleanSettings(D,{focus:s.focus},prepared);
+    return prepared;
+  }
+  function mergePublicBackup(prepared){
+    const next={},changed={};
+    let count=0;
+    for(const section of ['done','bookings','focus']){
+      const current=state[section];
+      next[section]=current;
+      const additions=Object.fromEntries(Object.entries(prepared[section]).filter(([id])=>!Object.hasOwn(current,id)));
+      count+=Object.keys(additions).length;
+      changed[section]={...current,...additions};
+    }
+    Object.assign(state,changed);
+    if(!save()){
+      Object.assign(state,next);
+      throw Error('行程进度无法写入本机。');
+    }
+    if(state.view==='notes')renderNotes();if(state.view==='guide')renderGuide();
+    renderJourney();
+    return count;
+  }
+  function refreshJournal(){
+    renderJourney();
+    if(state.view==='journal')TripJournal.mount($('#journal-view'),day());
+  }
   function exportData(){
-    const payload={format:'silkloop-2027-trip/v1',privacy:'public-progress-only',exportedAt:new Date().toISOString(),state:{...state,notes:[],dayNotes:{},todos:[],reminders:{}}};
-    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-    a.href=url;a.download='丝路随行_公开清单进度_'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('已导出公开清单进度；私人备忘和票据请用加密备份。');
+    const content=JSON.stringify(getPublicBackup(),null,2);
+    const name='丝路随行_公开清单进度_'+new Date().toISOString().slice(0,10)+'.json';
+    if(android?.downloadText(name,content,'application/json'))return;
+    const blob=new Blob([content],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('已导出公开清单进度；私人备忘和票据请用加密备份。');
   }
   async function importData(file){
     if(!file)return;if(file.size>2*1024*1024){toast('文件过大，请选择本应用导出的备份。');return;}
@@ -263,7 +343,13 @@
     $('#search-results').innerHTML=all.length?all.join(''):'<p class="minor">没有找到，换个地点名或关键词试试。</p>';
   }
   async function offlineStatus(){
-    try{const c=await caches.open('silkloop-2027-v3'),keys=await c.keys();offlineReady=keys.length>=15;}catch{offlineReady=false;}
+    if(android?.isNative){
+      offlineReady=true;
+      $('#offline-state').textContent='安卓已存好当前资源包，断网可打开。请到备忘检查热更新。';
+      updateConnection();
+      return;
+    }
+    try{const c=await caches.open('silkloop-2027-v29'),keys=await c.keys();offlineReady=keys.length>=15;}catch{offlineReady=false;}
     $('#offline-state').textContent=offlineReady?'离线内容已准备好，出发前可断网试开一次。':'离线内容尚未准备好，请先联网完整打开一次；微信内预览可能不支持安装。';
     updateConnection();
   }
@@ -326,7 +412,7 @@
     navigator.geolocation.getCurrentPosition(pos=>{if(!leafletMap){toast('已取得位置，在线地图加载后可显示。');return;}const ll=[pos.coords.latitude,pos.coords.longitude];if(userMarker)userMarker.remove();userMarker=L.circleMarker(ll,{radius:7,color:'#fff',weight:3,fillColor:'#3974a3',fillOpacity:1}).addTo(leafletMap);leafletMap.setView(ll,15,{animate:false});toast('已定位到你的当前位置');},()=>toast('没有取得定位，请检查手机权限；地点导航仍可使用。'),{timeout:10000,maximumAge:60000});
   });
   window.addEventListener('online',()=>{tileFailures=0;updateConnection();});window.addEventListener('offline',updateConnection);
-  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('#install-app').hidden=false;});
+  if(!android?.isNative)window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('#install-app').hidden=false;});
   $('#install-app').addEventListener('click',async()=>{if(deferredInstall){await deferredInstall.prompt();deferredInstall=null;$('#install-app').hidden=true;}});
   let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>updateMap(false),180);});
   const hash=location.hash.match(/^#(journey|map|vault|notes|guide|ledger|journal)\/day(\d{1,2})$/);if(hash&&D.days[Number(hash[2])-1]){state.view=hash[1];state.day=Number(hash[2])-1;city=day().defaultCity;}
@@ -338,11 +424,20 @@
   icons();renderTabs();renderJourney();renderGuide();setView(state.view,false);updateMap(true);updateConnection();
   extras=TripTools.mount({D,state,save,toast,renderJourney,setView,setDay,openStep:openRow});
   if(state.view==='vault')extras.renderVault();
-  if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  if(!android?.isNative&&'serviceWorker' in navigator&&location.protocol!=='file:'){
     navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>offlineStatus()).catch(()=>offlineStatus());
     navigator.serviceWorker.addEventListener('controllerchange',()=>offlineStatus());
   }else offlineStatus();
   if(privateReady())syncPrivate();
-  window.TripPocket={getState:()=>JSON.parse(JSON.stringify(state)),getData:()=>D,importData,setDay,setView};
+  window.TripPocket={getState:()=>JSON.parse(JSON.stringify(state)),getData:()=>D,importData,getPublicBackup,preparePublicBackup,mergePublicBackup,refreshJournal,setDay,setView};
+  android?.mount();
+  if(android?.isNative){
+    $('[data-browser-install]').hidden=true;
+    $('#update-app').hidden=true;
+    $('#install-app').hidden=true;
+    window.SilkloopHandleBack=handleAppBack;
+    window.SilkloopApp={handleBack:handleAppBack};
+    window.SilkloopNative.ready();
+  }
 })();
 

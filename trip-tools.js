@@ -98,7 +98,7 @@
     }
     return lines.concat('END:VCALENDAR').map(fold).join('\r\n')+'\r\n';
   }
-  function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+  function download(blob,name){if(window.TripAndroid?.downloadBlob(blob,name))return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
   const categories={flight:'机票',train:'火车票',bus:'大巴票',hotel:'酒店',entry:'入境卡',other:'其他'};
   let dbPromise;
   function database(){
@@ -116,10 +116,12 @@
   function ticketBundleConfig(D){const b=D?.ticketBundle;return b&&typeof b.revision==='string'&&/^silkloop-2027-[a-zA-Z0-9._-]{1,64}$/.test(b.revision)&&Number.isInteger(b.count)&&b.count>0&&b.count<=100?{revision:b.revision,count:b.count}:null;}
   function mount(ctx){
     const {D,state,save,toast,renderJourney,setView,setDay,openStep}=ctx,$=s=>document.querySelector(s);
+    const android=window.TripAndroid?.isNative;
     let records=[],storageRows=[],legacyCount=0,loadGeneration=0,ready=false,failure='',filter='all',uploading=false,previewURL='',deleteID='',previewImages=[],bundleBusy=false,bundleTried=false,bundleError='';
+    let previewAttachment;
     const vault=()=>window.TripVault,unlocked=()=>!!vault()?.isUnlocked();
     function requireVault(){if(!vault()?.supported()||!unlocked())throw Error('请先解锁私密区，再导入或打开票据。');}
-    const bundleConfig=ticketBundleConfig(D),bundleRevision=bundleConfig?.revision||null;
+    const bundleConfig=android?null:ticketBundleConfig(D),bundleRevision=bundleConfig?.revision||null;
     if(!state.preparedTicketImports||typeof state.preparedTicketImports!=='object'||Array.isArray(state.preparedTicketImports))state.preparedTicketImports={};
     function renderNext(){const el=$('#next-stop');if(el)el.innerHTML=nextHTML(D,state);}
     function renderVault(){
@@ -132,6 +134,7 @@
       vault()?.mountAll($('#vault-view'));
     }
     function preparedHTML(){
+      if(android)return '<p class="minor">请从本机文件导入票据 PDF 或图片。网页上的票据请先另存原文件，再选取导入。</p>';
       if(!bundleConfig)return '<section class="vault-prepared"><h3>尚未上传本人云端票据</h3><p id="ticket-bundle-status" role="status">当前没有可下载的本人云端票包，不代表尚未购票。请把已出票的机票、酒店订单 PDF 或图片导入本机加密票夹，保留原文件离线查看；不会自动读取其他旅行的票据。</p></section>';
       return `<section class="vault-prepared"><h3>本人云端票包 · ${bundleConfig.count} 份</h3><p id="ticket-bundle-status" role="status">${bundleBusy?'正在存入本机票夹，请稍等…':bundleError?esc(bundleError):state.ticketBundleRevision===bundleRevision?'本机已存好，可离线打开；正式时间仍以票面为准。':'联网后可将本人云端票据存入当前设备。'}</p><button class="soft-button" data-ticket-bundle-import ${!ready||failure||uploading||bundleBusy?'disabled':''}>${bundleBusy?'正在存入…':state.ticketBundleRevision===bundleRevision?'重新核对并存入云端票据':'存入本人云端票据'}</button></section>`;
     }
@@ -189,13 +192,18 @@
         records.sort((a,b)=>String(b.savedAt).localeCompare(String(a.savedAt)));
       }ready=true;
     }catch{if(generation!==loadGeneration)return;ready=true;failure='当前浏览器暂时无法保存附件。请用 Safari 或 Chrome 打开，并确认允许本机存储。';}if(state.view==='vault')renderVault();}
-    function closePreview(){for(const url of previewImages)URL.revokeObjectURL(url);previewImages=[];if(previewURL){URL.revokeObjectURL(previewURL);previewURL='';}$('#ticket-preview-body').replaceChildren();$('#ticket-preview-title').textContent='票据';$('#ticket-original').removeAttribute('href');$('#ticket-original').removeAttribute('download');}
+    function closePreview(){for(const url of previewImages)URL.revokeObjectURL(url);previewImages=[];previewAttachment=null;if(previewURL){URL.revokeObjectURL(previewURL);previewURL='';}$('#ticket-preview-body').replaceChildren();$('#ticket-preview-title').textContent='票据';$('#ticket-original').removeAttribute('href');$('#ticket-original').removeAttribute('download');}
     async function openTicket(id){
       requireVault();const r=records.find(r=>r.id===id);if(!r)return;const blob=await originalFor(r);requireVault();closePreview();previewURL=URL.createObjectURL(blob);$('#ticket-preview-title').textContent=r.name;
       const body=$('#ticket-preview-body'),el=document.createElement(r.type==='application/pdf'?'iframe':'img');el.src=previewURL;
       if(r.type==='application/pdf')el.title='PDF 票据预览';else{el.alt=r.name;el.onerror=()=>{body.textContent='当前浏览器无法预览此图片，请另存原文件后查看。';};}
       const stored=storageRows.find(row=>row.id===id);
-      if(r.type==='application/pdf'&&stored.previews?.length){for(const p of stored.previews){const opened=await vault().openBlob(p.blob);requireVault();const image=document.createElement('img'),url=URL.createObjectURL(opened.blob);previewImages.push(url);image.src=url;image.alt=`${r.name}，第${opened.metadata?.page||''}页`;image.className='ticket-page-preview';body.append(image);}}else body.append(el);requireVault();const link=$('#ticket-original');link.href=previewURL;link.download=r.name;$('#ticket-preview').showModal();
+      if(r.type==='application/pdf'&&stored.previews?.length){for(const p of stored.previews){const opened=await vault().openBlob(p.blob);requireVault();const image=document.createElement('img'),url=URL.createObjectURL(opened.blob);previewImages.push(url);image.src=url;image.alt=`${r.name}，第${opened.metadata?.page||''}页`;image.className='ticket-page-preview';body.append(image);}}
+      else if(android&&r.type==='application/pdf')body.textContent='请用下方的系统面板把这份 PDF 发给手机上的 PDF 阅读器，或另存至文件。';
+      else body.append(el);
+      requireVault();const link=$('#ticket-original');link.href=previewURL;link.download=r.name;
+      if(android)previewAttachment={blob,name:r.name};
+      $('#ticket-preview').showModal();
     }
     function renderReminders(){
       $('#export-reminders').disabled=!unlocked();
@@ -205,6 +213,17 @@
     }
     document.body.insertAdjacentHTML('beforeend',`<dialog id="ticket-preview" class="ticket-preview"><div class="dialog-top"><h2 id="ticket-preview-title">票据</h2><button class="icon-button" data-close="ticket-preview" aria-label="关闭票据">×</button></div><div class="ticket-preview-tools"><a class="soft-button" id="ticket-original" target="_blank" rel="noopener">打开／下载原文件</a><span class="minor">PDF 无法预览时，请打开原文件。</span></div><div id="ticket-preview-body"></div></dialog><dialog id="ticket-delete" class="help-dialog"><div class="dialog-top"><h2>删除这份票据？</h2></div><div class="help-content"><p id="ticket-delete-name"></p><p>将从当前手机票夹中删除，保存在手机其他位置的原文件不受影响。</p><div class="help-actions"><button class="soft-button" data-close="ticket-delete">保留</button><button class="primary-button" id="ticket-delete-confirm">确认删除</button></div></div></dialog><dialog id="reminder-dialog" class="reminder-dialog"><div class="dialog-top"><h2>出发提醒</h2><button class="icon-button" data-close="reminder-dialog" aria-label="关闭出发提醒">×</button></div><div class="reminder-content"><p>核对时间、勾选需要的项目，再导入手机日历。每项采用所标注的当地 IANA 时区；导出时换算为准确时刻，手机会按日历设置显示。修改仅影响提醒，不改动原行程。</p><p class="minor">导入后由手机日历提醒，请确认日历通知已开启。这里不会自动改签或订票；再次导入前请检查日历里是否已有同名行程。</p><div id="reminder-list"></div><div class="reminder-export"><button class="primary-button" id="export-reminders">导出手机日历提醒</button><p class="minor">下载 .ics 文件后，用手机日历打开并添加。原文件中的时间不会随航班变更自动更新。</p></div></div></dialog>`);
     $('#ticket-preview').addEventListener('close',closePreview);
+    if(android){
+      const original=$('#ticket-original');
+      original.textContent='打开系统面板／另存原文件';
+      original.addEventListener('click',event=>{
+        event.preventDefault();
+        try{
+          requireVault();
+          if(previewAttachment)download(previewAttachment.blob,previewAttachment.name);
+        }catch(error){toast(error.message);}
+      });
+    }
     document.addEventListener('click',async e=>{
       const b=e.target.closest('button');if(!b)return;
       if(b.hasAttribute('data-open-reminders')){renderReminders();$('#reminder-dialog').showModal();}

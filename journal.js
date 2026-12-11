@@ -5,6 +5,7 @@
   const languages = window.TripJournalCopy;
   const stops = window.TripJournalCollection;
   const prefix = 'silkloop-2027-journal-v1:';
+  const backupFormat = 'silkloop-journal/v1';
   const recent = new Map();
   const pending = new Map();
   const choices = { greeting: '请人留言', postal: '询问邮戳' };
@@ -19,6 +20,7 @@
   const noteKey = id => 'note:' + id;
   const checkKey = (id, type) => 'collect:' + id + ':' + type;
   const countryDay = day => Number(day.id.slice(3));
+  const checkKeys = stops.flatMap(stop => ['postal', 'banknote'].map(type => checkKey(stop.id, type)));
 
   let storageWorks = true;
   let languageId;
@@ -190,6 +192,59 @@
     return '# 丝路随行 · 58 天手账\n\n' + entries.join('\n\n') + '\n';
   }
 
+  function portableBackup() {
+    const notes = Object.fromEntries(days.map(day => [day.id, read(noteKey(day.id))]).filter(([, text]) => text));
+    return {format: backupFormat, notes, checked: checkKeys.filter(key => read(key) === '1')};
+  }
+
+  function legacyMarkdown(source) {
+    const lines = source.replace(/\r\n/g, '\n').split('\n');
+    if (lines.shift() !== '# 丝路随行 · 58 天手账' || lines.shift() !== '') throw Error('手账 Markdown 标题无效。');
+    const notes = {};
+    for (const day of days) {
+      const heading = '## D' + countryDay(day) + ' · ' + day.date + ' · ';
+      if (!lines.shift()?.startsWith(heading) || lines.shift() !== '') throw Error('手账日期或段落不完整。');
+      const parts = [];
+      while (lines[0]?.startsWith('> ')) parts.push(lines.shift().slice(2));
+      if (parts.length) notes[day.id] = parts.join('\n');
+      else if (lines.shift() !== '（空白）') throw Error('手账段落无法识别。');
+      if (lines.shift() !== '') throw Error('手账段落间隔不完整。');
+    }
+    if (lines.some(Boolean)) throw Error('手账含有无法识别的附加内容。');
+    return {format: backupFormat, notes, checked: []};
+  }
+
+  function prepareBackup(source) {
+    const data = typeof source === 'string' ? legacyMarkdown(source) : source;
+    if (data?.format !== backupFormat || !data.notes || typeof data.notes !== 'object' ||
+        Array.isArray(data.notes) || !Array.isArray(data.checked)) throw Error('手账备份格式无效。');
+    const validDays = new Set(days.map(day => day.id));
+    const notes = Object.entries(data.notes);
+    if (notes.some(([id, text]) => !validDays.has(id) || typeof text !== 'string' || text.length > 10000) ||
+        data.checked.length > checkKeys.length || data.checked.some(key => !checkKeys.includes(key))) {
+      throw Error('手账备份含未知日期、勾选项或超长内容。');
+    }
+    return {notes, checked: [...new Set(data.checked)]};
+  }
+
+  function mergeBackup(data) {
+    let notes = 0, checks = 0;
+    for (const [id, value] of data.notes) {
+      const key = noteKey(id);
+      if (value && !read(key) && !pending.has(key)) {
+        save(key, value);
+        if (!pending.has(key)) notes++;
+      }
+    }
+    for (const key of data.checked) {
+      if (!read(key) && !pending.has(key)) {
+        save(key, '1');
+        if (!pending.has(key)) checks++;
+      }
+    }
+    return {notes, checks, pending: pending.size > 0};
+  }
+
   function showBackup(button, text) {
     const container = $('.journal-backup', button.parentElement.parentElement);
     const field = $('textarea', container);
@@ -202,6 +257,7 @@
   function download(button) {
     const text = backupText();
     try {
+      if (window.TripAndroid?.downloadText('丝路随行-58天手账.md', text, 'text/markdown;charset=utf-8')) return;
       const url = URL.createObjectURL(new Blob([text], { type: 'text/markdown;charset=utf-8' }));
       const link = document.createElement('a');
       link.href = url;
@@ -251,17 +307,16 @@
   }
 
   function printCard() {
+    if (window.TripAndroid?.isNative) {
+      window.SilkloopNative.printPage(mode);
+      return;
+    }
     if (!printSheet) {
       printSheet = document.createElement('article');
       printSheet.className = 'journal-print-sheet';
       document.body.append(printSheet);
     }
-    const key = mode === 'postal' ? 'printPostal' : 'printGreeting';
-    printSheet.innerHTML = '<h2>' + choices[mode] + '</h2>' +
-      languages.filter(language => language[key]).map(language =>
-        '<section><h3 lang="' + E(language.lang) + '" dir="' + E(language.dir) + '">' + E(language.label) +
-        '</h3>' + copyHTML(language, '', language[key]) + '</section>'
-      ).join('');
+    window.TripJournalPrintable.fill(printSheet, mode);
     printSheet.hidden = false;
     document.body.classList.add('journal-printing');
     try { window.print(); } catch { finishPrint(); }
@@ -304,5 +359,5 @@
   });
   window.addEventListener('afterprint', finishPrint);
 
-  window.TripJournal = { dayHTML, notesHTML, mount, refreshStatus };
+  window.TripJournal = { dayHTML, notesHTML, mount, refreshStatus, portableBackup, prepareBackup, mergeBackup };
 })();

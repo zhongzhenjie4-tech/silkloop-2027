@@ -19,5 +19,66 @@
     }catch(error){warning=error.message||'账单未保存';return false;}};
     const result=queue.then(run,run);queue=result.catch(()=>{});return result;
   }
-  window.TripLedgerStore={KEY,getState,ready:async()=>getState(),update,warning:()=>warning,subscribe:fn=>{const h=()=>fn(getState());window.addEventListener('tripledgerchange',h);return ()=>window.removeEventListener('tripledgerchange',h);}};
+
+  function portableBackup(){
+    const {budget,records,hidden,ledger}=getState();
+    return {version:1,budget,records,hidden,ledger};
+  }
+
+  function prepareBackup(source){
+    const data=C.normalizeImport(source);
+    if(!Array.isArray(source)&&source.version!=null&&source.version!==1)throw Error('账本备份版本不兼容。');
+    if(!Array.isArray(source)&&source.budget!=null){
+      data.budget=validate({version:1,budget:source.budget,records:[]}).budget;
+    }
+    if(Array.isArray(source.hidden)){
+      const baselineIds=new Set(base().map(r=>r.id));
+      data.hidden=source.hidden.filter(id=>baselineIds.has(id));
+    }
+    return data;
+  }
+
+  async function mergeBackup(data){
+    let added=0;
+    const written=await update(s=>{
+      const existing=new Map(s.records.map(r=>[r.id,r]));
+      const baselineIds=new Set(base().map(r=>r.id));
+      const localChanges=new Set([...saved.records.map(r=>r.id),...saved.hidden]);
+      for(const record of data.records){
+        if(localChanges.has(record.id))continue;
+        if(!existing.has(record.id))added++;
+        existing.set(record.id,record);
+      }
+      for(const id of data.hidden||[]){
+        if(baselineIds.has(id)&&!localChanges.has(id))existing.delete(id);
+      }
+      s.records=[...existing.values()];
+      if(data.budget){
+        s.budget=s.budget.map((category,index)=>category.amount===budgets[index].amount?data.budget[index]:category);
+      }
+      if(data.ledger){
+        const defaults=C.normalizeLedger(null);
+        if(s.ledger.rateInfo.kind==='baseline'){
+          s.ledger.rates=data.ledger.rates;
+          s.ledger.rateDate=data.ledger.rateDate;
+          s.ledger.rateInfo=data.ledger.rateInfo;
+        }
+        const accounts=new Map(s.ledger.accounts.map(a=>[a.id,a]));
+        const defaultsById=new Map(defaults.accounts.map(a=>[a.id,a]));
+        for(const account of data.ledger.accounts){
+          const current=accounts.get(account.id);
+          if(!current||JSON.stringify(current)===JSON.stringify(defaultsById.get(account.id)))accounts.set(account.id,account);
+        }
+        s.ledger.accounts=[...accounts.values()];
+        const transfers=new Map(s.ledger.transfers.map(t=>[t.id,t]));
+        for(const transfer of data.ledger.transfers)if(!transfers.has(transfer.id))transfers.set(transfer.id,transfer);
+        s.ledger.transfers=[...transfers.values()];
+      }
+      return s;
+    });
+    if(!written)throw Error(warning||'账本无法写入本机。');
+    return added;
+  }
+
+  window.TripLedgerStore={KEY,getState,ready:async()=>getState(),update,portableBackup,prepareBackup,mergeBackup,warning:()=>warning,subscribe:fn=>{const h=()=>fn(getState());window.addEventListener('tripledgerchange',h);return ()=>window.removeEventListener('tripledgerchange',h);}};
 })();
