@@ -37,3 +37,123 @@ body[data-view="map"] #map-view{display:block}
 
 .itinerary-budget{margin:12px 0;padding:12px 14px;background:var(--surface,#f5f4ee);border-radius:12px;font-size:.88rem;line-height:1.55}
 .itinerary-budget strong{display:block;margin-bottom:3px}
+
+/* v30 · 手机行程与途中操作 */
+#jump-toggle,#theme-toggle{min-height:42px;color:var(--teal);font-weight:650;font-size:13px;padding:0 8px}
+#jump-toggle{display:none}
+.mode-row,.stop-controls{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:12px}
+.modes{background:var(--paper);border:1px solid var(--line);border-radius:10px;display:flex;padding:2px}
+.modes button,.stop-controls button{min-height:42px;padding:0 12px;font-weight:600;border-radius:8px;font-size:14px}
+.modes button[aria-pressed=true]{background:#096e69;color:white}
+#day-context{display:none}
+.day-detail summary,.guide-group summary,.todo-panel summary,.flight-line summary{cursor:pointer;font-weight:650;padding:11px 0;color:var(--teal)}
+.day-detail summary{font-size:14px}
+.day-heading .day-highlights{margin:3px 0;font-size:14px;line-height:1.6}
+.day-heading{padding-bottom:0}
+body.road #next-stop{margin-bottom:10px}
+.road #day-context{display:block;font-size:14px;color:var(--muted);font-weight:600}
+.road .day-heading :is(.date-label,h1){display:none}
+.road .day-heading{display:flex;flex-direction:column-reverse}
+.next-card{margin:12px 0;padding:15px;background:var(--paper)}
+.next-card .next-time{font-size:clamp(25px,7vw,32px);letter-spacing:-.5px;overflow-wrap:anywhere}
+.next-actions{gap:6px}
+.next-actions :is(button,a){font-size:14px;min-height:46px;flex:auto;padding:9px 8px}
+.next-actions a.soft-button{color:white;background:#087570}
+.next-actions button[data-next-open]{background:var(--light);color:var(--teal)}
+.next-card .text-action{min-height:40px}
+.stay-overview{scroll-margin-top:130px}
+#show-place{width:min(94vw,550px);padding:22px;overflow-wrap:anywhere;user-select:text}
+#show-place form{text-align:right}
+#show-place h2{font-size:30px;line-height:1.3}
+#show-place p{font-size:23px;margin:18px 0;line-height:1.45}
+#show-place small{font-size:16px}
+#show-place .place-actions{margin-top:20px}
+#place-card{touch-action:pan-y pinch-zoom}
+.stop-controls button:disabled{opacity:.45}
+.flight-line,.guide-group{margin:10px 0;background:var(--paper);padding:4px 15px;border-radius:10px}
+.flight-line ol{list-style:none;padding:0;margin:0}
+.flight-line li{padding:10px 0;border-top:1px solid var(--line);font-size:14px;display:flex;gap:10px;font-variant-numeric:tabular-nums}
+.flight-line time{color:var(--teal);font-weight:700;min-width:40px}
+.guide-group .guide-grid{padding-bottom:12px}
+#offline-detail{margin:10px 0 18px;font-size:13px;line-height:1.6}
+#ledger-view .ledger-add{position:static;transform:none;width:100%;margin:12px auto 0;box-shadow:none;background:#087570;color:white}
+#ledger-view .ledger-context button{min-height:40px}
+#ledger-view .ledger-context{padding:2px 10px}
+#ledger-view .ledger-heading p{display:none}
+#ledger-view .ledger-tabs{margin-top:0}
+@media(max-width:760px){
+ .app-header .header-inner{padding:4px 10px;gap:2px}
+ .brand img{width:29px;height:29px}
+ .brand{gap:5px}
+ .brand small,.app-header .connection,.app-header:not(.jumping) .trip-navigator,.day-tab small{display:none}
+ .brand strong{font-size:15px}
+ .header-actions{gap:0}
+ #jump-toggle{display:block;white-space:nowrap}
+ .app-header .day-strip{padding:0 10px 6px;gap:5px}
+ .day-strip .day-tab{flex:0 0 78px;min-width:78px;min-height:42px;padding:4px;text-align:center}
+ .day-strip .day-tab span{display:block;font-size:11px}
+ .app-header:not(.jumping).compact .day-strip,body:not([data-view=journey]) .app-header:not(.jumping) .day-strip,body.road .app-header:not(.jumping) .day-strip{display:none}
+ .app-header.jumping .trip-navigator{padding:2px 10px 8px}
+ .app-main{padding-top:12px}
+ .day-heading h1{font-size:22px}
+ .day-heading .date-label{font-size:13px}
+ .next-small-actions{gap:14px;flex-wrap:wrap}
+ .map-top .section-kicker{display:none}
+ #map-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px}
+ .map-top>div:first-child{min-width:0}
+ .map-top-actions{flex:none}
+ .map-top #map-mode{white-space:nowrap}
+ #map-view .map-top{padding:5px 10px}
+ #map-view .city-strip{padding:0 10px 6px}
+ #map-view .chip{min-height:40px}
+ body[data-view=map] #map-view .map-canvas-wrap{height:clamp(235px,calc(100dvh - 419px),580px);min-height:0;max-height:none}
+ #map-view .map-caption{font-size:11px;padding:4px 10px}
+ #map-view .place-strip{padding:4px 10px}
+ #map-view .place-card{padding:5px 12px 14px}
+ .stop-controls{margin-bottom:5px}
+ .app-header .brand span{white-space:nowrap}
+}
+@media(max-width:366px){
+ .app-header .brand span{display:none}
+ .modes button,.stop-controls button{padding:0 8px}
+ .next-actions :is(button,a){font-size:13px;padding:8px 5px}
+}
+@media print {
+ html,body,.journal-print-sheet,.journal-print-sheet *{color-scheme:light!important;color:#000!important;background:#fff!important;filter:none!important}
+}
+@media screen {
+ html.night{color-scheme:dark;--bg:#0d1a21;--paper:#172b34;--ink:#eef7fa;--muted:#b0c6ce;--light:#1c4044;--line:#36505a;--teal:#78e2d1;--orange:#ffb290;--gold:#edbe6b;background:var(--bg);color:var(--ink)}
+ .night body{background:var(--bg);color:var(--ink)}
+ .night :is(.app-header,.bottom-nav,.chip,.day-account,.dialog-top,.dining-card,.dining-map,.extras,.fit-map,.fruit-hint,.fruit-overview,.guide-article,.guide-tile,.ledger-card,.ledger-dialog-footer,.ledger-dialog-top,.ledger-filter-toggle,.ledger-filters,.ledger-locked,.map-unresolved,.map-view,.next-card,.note-card,.note-compose,.postcard-decision,.postcard-station,.reminder-export,.stay-audit-item,.stay-overview,.step-panel,.ticket-symbol,.todo-panel,.vault-upload,dialog,input,select,textarea,.journal-page,.map-peek,.place-chip,.day-tab,.ledger-compose,.ledger-dialog-body,.ledger-keypad button,.ledger-category-symbol,.journal-card,.journal-entry,.journal-day,.journal-language,.step,.ledger-tab,.ledger-shell,.journal-panel,.booking-card,.booking-month,.journal-display,.journal-fullscreen,.journal-form){background:var(--paper);color:var(--ink);border-color:var(--line)}
+ .night :is(.day-highlights,.stay-budget-warning,.vault-error,.stay-critical){background:#3b3021;color:#ffdfaa}
+ .night :is(.soft-button,.vault-info,.ledger-context,.ledger-entry,.ledger-conversion,.place-meta span,.day-status span,.journal-status,.next-kicker,.next-foot,.ledger-currency-strip button,.ledger-compose-kinds button,.step-time,.transport-plan,.day-tab:hover,.guide-article th){background:var(--light);color:var(--teal)}
+ .night :is(.primary-button,.day-tab[aria-selected=true],.bottom-nav button[aria-current=page],.chip[aria-pressed=true],.place-chip[aria-pressed=true],.ledger-entry[aria-current=page],.modes button[aria-pressed=true],.ledger-compose-kinds button[aria-pressed=true]){background:#096e69;color:#fff}
+ .night :is(.bottom-nav button:not([aria-current]),.day-tab small,.brand small,.ledger-tabs button,.ledger-filter-toggle,.ledger-helper,.next-address,.ledger-context button,.ledger-chart-center,.day-tab span,.map-caption,.place-card p,.ledger-bottom-note){color:var(--muted)}
+ .night .ledger-tabs button[aria-current=page]{color:var(--teal)}
+ .night .ledger-donut text{fill:var(--ink)}
+ .night .ledger-shell{--ledger-line:var(--line)}
+ .night .leaflet-tile-pane{filter:brightness(.77)}
+ .night :is(.map-sketch,.map-canvas-wrap){background:#152c35}
+ .night .map-sketch svg>text{fill:#d9edf2}
+ .night .map-sketch polyline{stroke:#f7c66c}
+ .night .map-sketch path{stroke:#36505a}
+ .night dialog::backdrop{background:#000b}
+ .night :is(input,select,textarea){background:#0e2029;color:#efffff}
+ .night :focus-visible{outline:2px solid #f3c96c}
+}
+@media screen {
+ .night :is(.help-content p,.vault-info p,.step-detail,.step-detail p,.prose,.ledger-field,.ledger-stat-switch span,.ledger-actual summary,.ledger-day-link summary,.ledger-country-checks label,.ledger-backup>p,.ledger-empty,.ledger-country-note,.ledger-zeros,.dining-small,.dining-route,.dining-budget,.dining-top b,.food-card dt,.food-budget,.food-rating,.toilet-card dt,.stay-audit-item>summary,.journal-translation,.journal-copy,.fare-metrics small,.step-title,.step-expand span,.ledger-close,.stay-tag,.ledger-status){color:var(--ink)}
+ .night :is(.ledger-close,.ledger-cash-grid>div,.journal-modes button,.journal-languages button,.journal-dialog-body,.journal-dialog-close,.journal-translation,.food-overview,.food-card,.fruit-card,.toilet-card,.toilet-overview,.food-tag,.stay-tag,.transport-reference,.step.highlight .step-panel,.step-toggle,.itinerary-budget,.postcard-how pre,.postcard-backup,.postcard-tag,.fare-card,.booking-phase,.dining-slot,.meal-hint,.toilet-hint,.vault-prepared,.ledger-record-tags button){background:var(--light);color:var(--ink);border-color:var(--line)}
+ .night :is(.journal-modes,.journal-languages) button[aria-pressed=true],.night .day-tab[aria-selected=true] span{background:#096e69;color:white}
+ .night .vault-info .danger-quiet{color:#ffb4a0}
+ .night .next-card :is(.next-foot,.next-kicker){background:transparent;color:var(--muted)}
+ .night .next-card{border-left-color:var(--teal)}
+ .night .step.highlight .step-panel{border-left-color:var(--gold)}
+}
+#place-card .stop-controls button{padding:0 6px;font-size:13px}
+#place-card h3 + p{user-select:text}
+.stay-contact{font-size:14px;color:var(--orange);padding:10px}
+@media screen {
+ .night .food-overview>summary,.night .toilet-overview>summary{color:var(--ink)}
+ .night .next-actions a.soft-button{color:white;background:#076b67}
+}
